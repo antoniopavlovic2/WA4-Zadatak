@@ -1,6 +1,5 @@
 import express from 'express';
 import fs from 'fs/promises';
-import { type } from 'os';
 
 const PORT = 3000;
 const app = express();
@@ -85,11 +84,9 @@ app.post("/zaposlenici", async(req,res) => {
         if(zaposlenici.length === 0){
             maxId = 1; 
         }
-        if(zaposlenici.length>1){
-            for(let i = 0; i<zaposlenici.length; i++){
-                if(zaposlenici[i].id > maxId){
-                    maxId = zaposlenici[i].id;
-                }
+        for (const zaposlenik of zaposlenici) {
+            if (zaposlenik.id > maxId) {
+                maxId = zaposlenik.id;
             }
         }
         maxId += 1;

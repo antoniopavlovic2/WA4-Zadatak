@@ -19,5 +19,12 @@
     "prezime": "Kovač",
     "godine_staža": 3,
     "pozicija": "programer"
+  },
+  {
+    "id": 4,
+    "ime": "Pero",
+    "prezime": "Marković",
+    "godine_staža": 10,
+    "pozicija": "kuhar"
   }
 ]
