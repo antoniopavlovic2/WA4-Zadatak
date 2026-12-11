@@ -8,12 +8,59 @@ app.use(express.json());
 app.get("/zaposlenici", async(req,res) => {
    try{
     const data = await fs.readFile('data/zaposlenici.json', 'utf-8');
-    const zaposlenici = JSON.parse(data);
+    let zaposlenici = JSON.parse(data);
+
+    const pozicija = req.query.pozicija;
+    if(pozicija !== undefined){
+        if(typeof pozicija !== "string" || pozicija.trim() === ""){
+            return res.status(400).json({
+                poruka: "Pozicija mora biti string."
+            })
+        }
+        zaposlenici = zaposlenici.filter(p => p.pozicija === pozicija);
+    }
+
+    const min_staza = Number(req.query.godine_staža_min);
+    if(req.query.godine_staža_min !== undefined){
+        if(Number.isNaN(min_staza)){
+            return res.status(400).json({
+                poruka: "Minimalne godine staža moraju biti broj."
+            })
+        }
+        zaposlenici = zaposlenici.filter(p => p.godine_staža >= min_staza);
+    }
+
+    const max_staza = Number(req.query.godine_staža_max);
+    if(req.query.godine_staža_max !== undefined){
+        if(Number.isNaN(max_staza)){
+            return res.status(400).json({
+                poruka: "Maksimalne godine staža moraju biti broj."
+            })
+        }
+        zaposlenici = zaposlenici.filter(p => p.godine_staža <= max_staza);
+    }
+
+    const sortiranje = req.query.sortiraj_po_godinama;
+    if(sortiranje !== undefined){
+        if(sortiranje === "uzlazno"){
+            zaposlenici.sort((a,b) => a.godine_staža - b.godine_staža);
+        }
+        else if(sortiranje === "silazno"){
+            zaposlenici.sort((a,b) => b.godine_staža - a.godine_staža);
+        }
+        else{
+            return res.status(400).json({
+                poruka: "Sortiranje mora biti uzlazno ili silazno."
+            })
+        }
+    }
+
     if(zaposlenici.length === 0){
         return res.status(404).send({
             poruka: `Nema zaposlenika.`
         })
     }
+
     return res.status(200).json(zaposlenici);
    }
    catch(error){
